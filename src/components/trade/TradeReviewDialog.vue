@@ -21,20 +21,20 @@ const emit = defineEmits(['confirm'])
     :persistent="saving || retryRequired"
     aria-labelledby="trade-review-title"
   >
-    <q-card class="trade-review grimoire-dialog grimoire-dialog--scroll grimoire-dialog-sized">
-      <q-card-section class="grimoire-dialog__header">
-        <q-icon name="swap_horiz" class="grimoire-dialog__icon" aria-hidden="true" />
-        <h2 id="trade-review-title" class="grimoire-dialog__title grimoire-dialog__heading">
+    <q-card class="trade-review grimoire-dialog grimoire-dialog-scrollable grimoire-dialog-sized">
+      <q-card-section class="grimoire-dialog-header">
+        <q-icon name="swap_horiz" class="grimoire-dialog-icon" aria-hidden="true" />
+        <h2 id="trade-review-title" class="grimoire-dialog-title grimoire-dialog-heading">
           Review trade
         </h2>
       </q-card-section>
 
-      <q-card-section class="grimoire-dialog__body trade-review-body">
+      <q-card-section class="grimoire-dialog-body trade-review-body">
         <section
           v-for="side in sides"
           :key="side.label"
           class="trade-review-side"
-          :class="{ 'trade-review-side--receiving': side.direction === 'receiving' }"
+          :class="{ 'trade-review-side-receiving': side.direction === 'receiving' }"
         >
           <h3 class="trade-review-side-title">{{ side.label }}</h3>
 
@@ -60,7 +60,7 @@ const emit = defineEmits(['confirm'])
 
         <div class="trade-review-comparison">
           <TradePriceStatus :message="comparison" :warning="pricingWarning" />
-          <p class="grimoire-dialog__subtitle">
+          <p class="grimoire-dialog-subtitle">
             Scryfall market estimates in USD, before condition adjustments.
           </p>
         </div>
@@ -70,7 +70,7 @@ const emit = defineEmits(['confirm'])
         </q-banner>
       </q-card-section>
 
-      <q-card-actions align="right" class="grimoire-dialog__footer">
+      <q-card-actions align="right" class="grimoire-dialog-footer">
         <q-btn
           flat
           no-caps
@@ -121,7 +121,7 @@ const emit = defineEmits(['confirm'])
   line-height: 1.4;
 }
 
-.trade-review-side--receiving .trade-review-side-title {
+.trade-review-side-receiving .trade-review-side-title {
   background: var(--secondary-surface);
   color: var(--q-secondary);
 }

@@ -100,7 +100,7 @@ onMounted(loadHistory)
           v-for="side in tradeSides(trade)"
           :key="side.direction"
           class="trade-history-summary"
-          :class="`trade-history-summary--${side.direction}`"
+          :class="`trade-history-summary-${side.direction}`"
         >
           <span class="trade-history-summary-label">
             <q-icon :name="side.icon" aria-hidden="true" />
@@ -138,7 +138,7 @@ onMounted(loadHistory)
           v-for="side in tradeSides(selectedTrade)"
           :key="side.direction"
           class="completed-trade-side"
-          :class="`completed-trade-side--${side.direction}`"
+          :class="`completed-trade-side-${side.direction}`"
         >
           <div class="completed-trade-side-header">
             <q-icon :name="side.icon" aria-hidden="true" />
@@ -261,8 +261,8 @@ onMounted(loadHistory)
   }
 }
 
-.trade-history-summary--received .trade-history-summary-label,
-.trade-history-summary--received .q-icon {
+.trade-history-summary-received .trade-history-summary-label,
+.trade-history-summary-received .q-icon {
   color: var(--q-secondary);
 }
 
@@ -364,12 +364,12 @@ onMounted(loadHistory)
   }
 }
 
-.completed-trade-side--received .completed-trade-side-header {
+.completed-trade-side-received .completed-trade-side-header {
   background: var(--secondary-surface);
 }
 
-.completed-trade-side--received .completed-trade-side-header .q-icon,
-.completed-trade-side--received .completed-trade-side-header h3 {
+.completed-trade-side-received .completed-trade-side-header .q-icon,
+.completed-trade-side-received .completed-trade-side-header h3 {
   color: var(--q-secondary);
 }
 

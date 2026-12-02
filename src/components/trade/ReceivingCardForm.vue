@@ -25,7 +25,7 @@ function submit() {
 
 <template>
   <q-form class="card-form" @submit.prevent="submit">
-    <div class="card-form__summary">
+    <div class="card-form-summary">
       <h3>{{ card.name }}</h3>
       <p>{{ card.setName }} · #{{ card.collectorNumber }}</p>
     </div>
@@ -34,8 +34,8 @@ function submit() {
       {{ errorMessage }}
     </q-banner>
 
-    <div class="card-form__section">
-      <div class="card-form__copy-details">
+    <div class="card-form-section">
+      <div class="card-form-copy-details">
         <q-select
           v-model="condition"
           :options="CARD_CONDITIONS"
@@ -66,7 +66,7 @@ function submit() {
       <p v-else class="q-mb-none">Finish: {{ finish }}</p>
     </div>
 
-    <div class="card-form__actions">
+    <div class="card-form-actions">
       <q-btn flat no-caps label="Back to printings" @click="emit('back')" />
       <q-btn type="submit" unelevated no-caps color="primary" label="Add to Receiving" />
     </div>

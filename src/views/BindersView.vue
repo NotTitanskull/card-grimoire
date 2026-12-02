@@ -145,7 +145,7 @@ onMounted(loadBinders)
 
     <div
       v-if="loading"
-      class="binder-grid binder-grid--loading"
+      class="binder-grid binder-grid-loading"
       role="status"
       aria-label="Loading binders"
     >
@@ -230,9 +230,9 @@ onMounted(loadBinders)
         style="--dialog-width: 26rem"
       >
         <q-form @submit.prevent="submitBinder">
-          <q-card-section class="grimoire-dialog__header">
-            <q-icon name="book" class="grimoire-dialog__icon" aria-hidden="true" />
-            <h2 id="new-binder-title" class="grimoire-dialog__title grimoire-dialog__heading">
+          <q-card-section class="grimoire-dialog-header">
+            <q-icon name="book" class="grimoire-dialog-icon" aria-hidden="true" />
+            <h2 id="new-binder-title" class="grimoire-dialog-title grimoire-dialog-heading">
               New binder
             </h2>
             <q-btn
@@ -242,17 +242,17 @@ onMounted(loadBinders)
               round
               dense
               icon="close"
-              class="grimoire-dialog__close"
+              class="grimoire-dialog-close"
               aria-label="Close new binder dialog"
             />
           </q-card-section>
-          <q-card-section class="grimoire-dialog__body">
+          <q-card-section class="grimoire-dialog-body">
             <q-input v-model="name" label="Binder name" outlined autofocus :disable="saving" />
             <p v-if="saveError" class="text-negative q-mt-sm q-mb-none" role="alert">
               {{ saveError }}
             </p>
           </q-card-section>
-          <q-card-actions align="right" class="grimoire-dialog__footer">
+          <q-card-actions align="right" class="grimoire-dialog-footer">
             <q-btn v-close-popup flat no-caps label="Cancel" :disable="saving" />
             <q-btn
               type="submit"
@@ -293,7 +293,7 @@ $binder-grid-gap: 1rem;
   gap: $binder-grid-gap;
 }
 
-.binder-grid--loading {
+.binder-grid-loading {
   container-type: inline-size;
 
   // Show two placeholders on narrow screens and one full row on wider grids.

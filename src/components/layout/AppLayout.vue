@@ -35,7 +35,7 @@ async function handleLogout() {
 <template>
   <div class="app-layout">
     <header class="app-header">
-      <div class="page-container app-header__content">
+      <div class="page-container app-header-content">
         <RouterLink class="app-brand" :to="{ name: 'collection' }"> Card Grimoire </RouterLink>
 
         <AppNavigation v-if="authStore.isAuthenticated" class="desktop-navigation" />
@@ -98,7 +98,7 @@ async function handleLogout() {
   background-color: #fff;
   border-bottom: 1px solid var(--surface-border);
 
-  &__content {
+  &-content {
     display: flex;
     align-items: center;
     justify-content: space-between;

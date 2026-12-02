@@ -68,13 +68,11 @@ function restoreImageFocus() {
     <q-card
       v-if="entry"
       class="card-actions-dialog grimoire-dialog-sized"
-      :class="
-        showDetails ? 'card-actions-dialog--details' : 'grimoire-dialog grimoire-dialog--sheet'
-      "
+      :class="showDetails ? 'card-actions-dialog-details' : 'grimoire-dialog grimoire-dialog-sheet'"
     >
       <q-card-section
         :class="
-          showDetails ? 'card-dialog-header row no-wrap items-start' : 'grimoire-dialog__header'
+          showDetails ? 'card-dialog-header row no-wrap items-start' : 'grimoire-dialog-header'
         "
       >
         <template v-if="!showDetails">
@@ -84,9 +82,9 @@ function restoreImageFocus() {
             :src="entry.card.imageUrl"
             alt=""
           />
-          <q-icon v-else name="tune" class="grimoire-dialog__icon" aria-hidden="true" />
+          <q-icon v-else name="tune" class="grimoire-dialog-icon" aria-hidden="true" />
         </template>
-        <div :class="showDetails ? 'col' : 'grimoire-dialog__heading'">
+        <div :class="showDetails ? 'col' : 'grimoire-dialog-heading'">
           <h2 id="card-actions-title" class="card-dialog-title q-ma-none">{{ entry.card.name }}</h2>
           <p
             v-if="showDetails ? entry.card.typeLine : entry.card.setName"
@@ -105,7 +103,7 @@ function restoreImageFocus() {
           round
           dense
           icon="close"
-          :class="{ 'grimoire-dialog__close': !showDetails }"
+          :class="{ 'grimoire-dialog-close': !showDetails }"
           :aria-label="showDetails ? 'Close card details' : 'Close card actions'"
         />
       </q-card-section>
@@ -254,7 +252,7 @@ function restoreImageFocus() {
           <q-item
             clickable
             :disable="!actionRecordId"
-            class="card-action-item card-action-item--danger"
+            class="card-action-item card-action-item-danger"
             @click="chooseAction('delete', actionRecordId)"
           >
             <q-item-section avatar
@@ -361,7 +359,7 @@ function restoreImageFocus() {
   background: var(--dialog-line);
 }
 
-.card-action-item--danger {
+.card-action-item-danger {
   color: #a52232;
 
   :deep(.q-icon) {
@@ -394,7 +392,7 @@ function restoreImageFocus() {
   line-height: 1.4;
 }
 
-.card-actions-dialog--details {
+.card-actions-dialog-details {
   --dialog-width: 35rem;
 
   display: flex;
@@ -531,7 +529,7 @@ function restoreImageFocus() {
 }
 
 @media (max-width: 767.98px) {
-  .card-actions-dialog:not(.card-actions-dialog--details) {
+  .card-actions-dialog:not(.card-actions-dialog-details) {
     width: 100%;
     max-width: 100%;
     padding-bottom: env(safe-area-inset-bottom, 0px);

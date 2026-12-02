@@ -9,6 +9,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- Set the browser tab title to Card Grimoire and documented the live app, local Firebase setup, tests, and Hosting deployment in the README.
+- Added Firebase Hosting configuration for serving the production build.
+- Moved shared Sass to `src/styles` and switched app-owned classes to descriptive kebab-case.
 - Updated My Collection to match the app's panel styles, with printing and copy totals, clearable search, and loading placeholders that match the card rows.
 - Reduced the size of the shared floating add button on mobile and styled the full-width Finish selector to match Condition and Quantity.
 - Turned Trade's Compare and History tabs into a segmented switch with a flush center seam on hover and selection.

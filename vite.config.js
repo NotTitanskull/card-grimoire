@@ -14,7 +14,7 @@ export default defineConfig({
       },
     }),
     quasar({
-      sassVariables: fileURLToPath(new URL('./src/assets/styles/_theme.scss', import.meta.url)),
+      sassVariables: fileURLToPath(new URL('./src/styles/_theme.scss', import.meta.url)),
     }),
     vueDevTools(),
   ],

@@ -6,7 +6,7 @@ defineProps({
 </script>
 
 <template>
-  <div class="trade-price-status" :class="{ 'trade-price-status--warning': warning }" role="status">
+  <div class="trade-price-status" :class="{ 'trade-price-status-warning': warning }" role="status">
     <q-icon v-if="warning" name="warning_amber" size="1.125rem" aria-hidden="true" />
     <span>{{ message }}</span>
   </div>
@@ -17,7 +17,7 @@ defineProps({
   font-weight: 500;
 }
 
-.trade-price-status--warning {
+.trade-price-status-warning {
   display: flex;
   align-items: flex-start;
   gap: 0.5rem;
@@ -28,7 +28,7 @@ defineProps({
   color: color-mix(in srgb, var(--q-accent) 45%, #211503);
 }
 
-.trade-price-status--warning .q-icon {
+.trade-price-status-warning .q-icon {
   flex: 0 0 auto;
   margin-top: 0.0625rem;
 }

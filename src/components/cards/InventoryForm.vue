@@ -105,7 +105,7 @@ function submitEntry() {
 
 <template>
   <q-form class="card-form" @submit="submitEntry">
-    <div class="card-form__summary">
+    <div class="card-form-summary">
       <h3>{{ card.name }}</h3>
       <p>{{ card.setName }} · #{{ card.collectorNumber }}</p>
     </div>
@@ -118,8 +118,8 @@ function submitEntry() {
       {{ errorMessage || saveError }}
     </q-banner>
 
-    <div class="card-form__section">
-      <div class="card-form__copy-details">
+    <div class="card-form-section">
+      <div class="card-form-copy-details">
         <q-select
           v-model="condition"
           :disable="saving"
@@ -185,7 +185,7 @@ function submitEntry() {
       <q-checkbox :disable="saving" v-model="availableForTrade" label="Available for trade" />
     </div>
 
-    <div class="card-form__actions">
+    <div class="card-form-actions">
       <q-btn
         :disable="saving"
         flat

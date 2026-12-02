@@ -23,10 +23,10 @@ const matchingCards = computed(() => {
 
 <template>
   <q-dialog v-model="open" aria-labelledby="trade-picker-title" @before-show="search = ''">
-    <q-card class="trade-picker grimoire-dialog grimoire-dialog--scroll grimoire-dialog-sized">
-      <q-card-section class="grimoire-dialog__header">
-        <q-icon name="collections_bookmark" class="grimoire-dialog__icon" aria-hidden="true" />
-        <h2 id="trade-picker-title" class="grimoire-dialog__title grimoire-dialog__heading">
+    <q-card class="trade-picker grimoire-dialog grimoire-dialog-scrollable grimoire-dialog-sized">
+      <q-card-section class="grimoire-dialog-header">
+        <q-icon name="collections_bookmark" class="grimoire-dialog-icon" aria-hidden="true" />
+        <h2 id="trade-picker-title" class="grimoire-dialog-title grimoire-dialog-heading">
           Choose cards to give
         </h2>
         <q-btn
@@ -35,7 +35,7 @@ const matchingCards = computed(() => {
           round
           dense
           icon="close"
-          class="grimoire-dialog__close"
+          class="grimoire-dialog-close"
           aria-label="Close picker"
         />
       </q-card-section>
@@ -51,7 +51,7 @@ const matchingCards = computed(() => {
           <template #prepend><q-icon name="search" aria-hidden="true" /></template>
         </q-input>
       </q-card-section>
-      <q-card-section class="grimoire-dialog__body trade-picker-results">
+      <q-card-section class="grimoire-dialog-body trade-picker-results">
         <q-list v-if="matchingCards.length" class="trade-picker-list">
           <q-item
             v-for="card in matchingCards"
@@ -103,7 +103,7 @@ const matchingCards = computed(() => {
           }}
         </p>
       </q-card-section>
-      <q-card-actions align="between" class="grimoire-dialog__footer">
+      <q-card-actions align="between" class="grimoire-dialog-footer">
         <span class="trade-picker-count" aria-live="polite">
           {{ selectedCopies }} {{ selectedCopies === 1 ? 'copy' : 'copies' }} selected
         </span>

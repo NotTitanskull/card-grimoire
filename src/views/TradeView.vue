@@ -249,7 +249,7 @@ watch(
       no-caps
       aria-label="Trade views"
       class="trade-tabs q-mb-md"
-      :class="{ 'trade-tabs--history': activeTab === 'history' }"
+      :class="{ 'trade-tabs-history': activeTab === 'history' }"
     >
       <q-tab name="compare" label="Compare" icon="swap_horiz" :ripple="false" />
       <q-tab name="history" label="History" icon="history" :ripple="false" />
@@ -349,7 +349,7 @@ watch(
         </section>
 
         <section
-          class="trade-panel trade-panel--receiving"
+          class="trade-panel trade-panel-receiving"
           aria-labelledby="trade-receiving-heading"
         >
           <div class="trade-panel-header">
@@ -512,7 +512,7 @@ watch(
   transition: inset-inline-start 180ms ease;
 }
 
-.trade-tabs--history::before {
+.trade-tabs-history::before {
   --thumb-start-radius: 0;
   --thumb-end-radius: var(--switch-outer-radius);
 
@@ -589,7 +589,7 @@ watch(
   flex-direction: column;
 }
 
-.trade-panel--receiving {
+.trade-panel-receiving {
   --trade-direction: var(--q-secondary);
   --trade-header-background: var(--secondary-surface);
 }

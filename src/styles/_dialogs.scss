@@ -17,13 +17,13 @@
   box-shadow: 0 18px 56px #13213d2b;
 }
 
-.q-dialog__inner > .grimoire-dialog--scroll {
+.q-dialog__inner > .grimoire-dialog-scrollable {
   display: flex;
   flex-direction: column;
   overflow: hidden;
 }
 
-.grimoire-dialog__header {
+.grimoire-dialog-header {
   display: flex;
   flex: 0 0 auto;
   align-items: center;
@@ -33,13 +33,13 @@
   background: linear-gradient(110deg, var(--dialog-tint), #fff 75%);
 }
 
-.grimoire-dialog__heading {
+.grimoire-dialog-heading {
   flex: 1 1 auto;
   min-width: 0;
   overflow-wrap: anywhere;
 }
 
-.grimoire-dialog__title {
+.grimoire-dialog-title {
   margin: 0;
   font-size: 1.1875rem;
   font-weight: 700;
@@ -47,14 +47,14 @@
   letter-spacing: -0.02em;
 }
 
-.grimoire-dialog__subtitle {
+.grimoire-dialog-subtitle {
   margin: 0.25rem 0 0;
   color: var(--dialog-muted);
   font-size: 0.8125rem;
   line-height: 1.4;
 }
 
-.grimoire-dialog .grimoire-dialog__icon {
+.grimoire-dialog .grimoire-dialog-icon {
   display: grid;
   flex: 0 0 2.5rem;
   width: 2.5rem;
@@ -66,12 +66,12 @@
   font-size: 1.25rem;
 }
 
-.grimoire-dialog--danger .grimoire-dialog__icon {
+.grimoire-dialog-danger .grimoire-dialog-icon {
   color: #9c2331;
   background: #fcebed;
 }
 
-.grimoire-dialog .grimoire-dialog__close {
+.grimoire-dialog .grimoire-dialog-close {
   flex: 0 0 auto;
   min-width: 2.5rem;
   min-height: 2.5rem;
@@ -79,18 +79,18 @@
   background: var(--dialog-tint);
 }
 
-.grimoire-dialog__body {
+.grimoire-dialog-body {
   padding: 1rem 1.125rem;
 }
 
-.grimoire-dialog--scroll > .grimoire-dialog__body {
+.grimoire-dialog-scrollable > .grimoire-dialog-body {
   flex: 1 1 auto;
   min-height: 0;
   overflow-y: auto;
   overscroll-behavior: contain;
 }
 
-.grimoire-dialog__footer {
+.grimoire-dialog-footer {
   flex: 0 0 auto;
   gap: 0.5rem;
   padding: 0.75rem 1.125rem;
@@ -98,7 +98,7 @@
   background: var(--dialog-tint);
 }
 
-.grimoire-dialog__footer.q-card__actions > .q-btn {
+.grimoire-dialog-footer.q-card__actions > .q-btn {
   min-height: 2.5rem;
   margin-left: 0;
   padding-inline: 0.875rem;
@@ -136,23 +136,23 @@
 }
 
 @media (max-width: 767.98px) {
-  .q-dialog__inner > .grimoire-dialog--sheet {
+  .q-dialog__inner > .grimoire-dialog-sheet {
     border-radius: 1.125rem 1.125rem 0 0;
   }
 
-  .grimoire-dialog__header,
-  .grimoire-dialog__body,
-  .grimoire-dialog__footer {
+  .grimoire-dialog-header,
+  .grimoire-dialog-body,
+  .grimoire-dialog-footer {
     padding-inline: 0.875rem;
   }
 }
 
 @media (max-width: 360px) {
-  .grimoire-dialog__header {
+  .grimoire-dialog-header {
     gap: 0.625rem;
   }
 
-  .grimoire-dialog .grimoire-dialog__icon {
+  .grimoire-dialog .grimoire-dialog-icon {
     flex-basis: 2rem;
     width: 2rem;
     height: 2rem;

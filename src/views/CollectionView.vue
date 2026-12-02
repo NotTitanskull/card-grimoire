@@ -547,7 +547,7 @@ onUnmounted(() => {
                 <span v-if="group.favorite" class="collection-tag">
                   <q-icon name="star" aria-hidden="true" /> Favorite
                 </span>
-                <span v-if="group.availableForTrade" class="collection-tag collection-tag--trade">
+                <span v-if="group.availableForTrade" class="collection-tag collection-tag-trade">
                   <q-icon name="swap_horiz" aria-hidden="true" /> Available for trade
                 </span>
               </span>
@@ -943,7 +943,7 @@ onUnmounted(() => {
   }
 }
 
-.collection-tag--trade {
+.collection-tag-trade {
   background: var(--secondary-surface);
   color: var(--q-secondary);
 }

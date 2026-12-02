@@ -144,11 +144,11 @@ async function submitBinderAssignment(remove = false) {
       class="binder-assignment-dialog grimoire-dialog grimoire-dialog-sized"
       style="--dialog-width: 32rem"
     >
-      <q-card-section class="grimoire-dialog__header">
-        <q-icon name="book" class="grimoire-dialog__icon" aria-hidden="true" />
-        <div class="grimoire-dialog__heading">
-          <h2 id="binder-assignment-title" class="grimoire-dialog__title">Assign to binder</h2>
-          <p class="grimoire-dialog__subtitle">
+      <q-card-section class="grimoire-dialog-header">
+        <q-icon name="book" class="grimoire-dialog-icon" aria-hidden="true" />
+        <div class="grimoire-dialog-heading">
+          <h2 id="binder-assignment-title" class="grimoire-dialog-title">Assign to binder</h2>
+          <p class="grimoire-dialog-subtitle">
             {{ record.entry.card.name }} · {{ record.entry.quantity }} owned
           </p>
         </div>
@@ -159,12 +159,12 @@ async function submitBinderAssignment(remove = false) {
           round
           dense
           icon="close"
-          class="grimoire-dialog__close"
+          class="grimoire-dialog-close"
           aria-label="Close binder assignment"
         />
       </q-card-section>
 
-      <q-card-section class="grimoire-dialog__body binder-assignment-fields">
+      <q-card-section class="grimoire-dialog-body binder-assignment-fields">
         <p v-if="bindersLoading" class="q-ma-none" role="status">Loading binders…</p>
         <p v-else-if="binderLoadError" class="text-negative q-ma-none" role="alert">
           {{ binderLoadError }}
@@ -206,7 +206,7 @@ async function submitBinderAssignment(remove = false) {
         </p>
       </q-card-section>
 
-      <q-card-actions class="grimoire-dialog__footer">
+      <q-card-actions class="grimoire-dialog-footer">
         <q-btn
           v-if="selectedBinderCopies > 0"
           flat
@@ -241,7 +241,7 @@ async function submitBinderAssignment(remove = false) {
 }
 
 @media (max-width: 480px) {
-  .binder-assignment-dialog .grimoire-dialog__footer {
+  .binder-assignment-dialog .grimoire-dialog-footer {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
@@ -251,7 +251,7 @@ async function submitBinderAssignment(remove = false) {
     justify-self: start;
   }
 
-  .binder-assignment-dialog .grimoire-dialog__footer :deep(.q-space) {
+  .binder-assignment-dialog .grimoire-dialog-footer :deep(.q-space) {
     display: none;
   }
 }
