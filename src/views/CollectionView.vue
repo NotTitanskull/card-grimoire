@@ -12,9 +12,11 @@ import BinderAssignmentDialog from '../components/cards/BinderAssignmentDialog.v
 import CardActionsDialog from '../components/cards/CardActionsDialog.vue'
 import { useCardLookup } from '../composables/useCardLookup.js'
 import CardPrintingPicker from '../components/cards/CardPrintingPicker.vue'
+import CollectionRarityChart from '../components/cards/CollectionRarityChart.vue'
 import InventoryForm from '../components/cards/InventoryForm.vue'
 import DialogFrame from '../components/layout/DialogFrame.vue'
 import ResponsiveAddButton from '../components/layout/ResponsiveAddButton.vue'
+import { summarizeCollection } from '../models/collectionStats.js'
 
 /** @typedef {import('../services/collection.js').CollectionRecord} CollectionRecord */
 
@@ -28,6 +30,7 @@ const selectedPrinting = ref(null)
 const inventory = ref([])
 const collectionSearch = ref('')
 const collectionSort = ref('name-asc')
+const statsOpen = ref(false)
 const collectionLoading = ref(false)
 const collectionError = ref('')
 const editingEntry = ref(null)
@@ -103,9 +106,11 @@ const inventoryByPrinting = computed(() => {
   return groups
 })
 
-const totalCopies = computed(() =>
-  Array.from(inventoryByPrinting.value.values()).reduce((total, group) => total + group.copies, 0),
-)
+const collectionStats = computed(() => summarizeCollection(inventoryByPrinting.value.values()))
+const collectionStatsCaption = computed(() => {
+  const { printings, copies } = collectionStats.value
+  return `${printings} ${printings === 1 ? 'printing' : 'printings'} · ${copies} ${copies === 1 ? 'copy' : 'copies'}`
+})
 
 const visibleInventory = computed(() => {
   const search = (collectionSearch.value ?? '').trim().toLocaleLowerCase()
@@ -384,6 +389,7 @@ watch(
     inventory.value = []
     collectionSearch.value = ''
     collectionSort.value = 'name-asc'
+    statsOpen.value = false
     binderDialogOpen.value = false
     binderEntry.value = null
     cardActionsOpen.value = false
@@ -425,14 +431,7 @@ onUnmounted(() => {
 <template>
   <section>
     <header class="collection-page-header">
-      <div>
-        <h1 class="text-h4 text-weight-bold q-mt-none q-mb-sm">My Collection</h1>
-        <p v-if="inventory.length && !collectionError" class="collection-total">
-          {{ inventoryByPrinting.size }}
-          {{ inventoryByPrinting.size === 1 ? 'printing' : 'printings' }} · {{ totalCopies }}
-          {{ totalCopies === 1 ? 'copy' : 'copies' }}
-        </p>
-      </div>
+      <h1 class="text-h4 text-weight-bold q-ma-none">My Collection</h1>
       <ResponsiveAddButton label="Add card" @click="dialogOpen = true" />
     </header>
 
@@ -444,6 +443,16 @@ onUnmounted(() => {
       {{ successMessage }}
     </q-banner>
     <div class="collection-inventory" :aria-busy="collectionLoading">
+      <q-expansion-item
+        v-if="inventory.length && !collectionLoading && !collectionError"
+        v-model="statsOpen"
+        class="collection-stats q-mb-sm"
+        icon="bar_chart"
+        label="Collection stats"
+        :caption="collectionStatsCaption"
+      >
+        <CollectionRarityChart v-if="statsOpen" :rarity-counts="collectionStats.rarityCounts" />
+      </q-expansion-item>
       <div v-if="inventory.length && !collectionError" class="collection-controls">
         <q-input
           v-model="collectionSearch"
@@ -790,21 +799,30 @@ onUnmounted(() => {
   gap: 1rem;
 }
 
-.collection-total {
-  margin: 0;
-  color: var(--text-muted);
-}
-
 .collection-inventory {
   margin-top: 1.25rem;
 }
 
 .collection-controls,
+.collection-stats,
 .collection-list-row,
 .collection-empty {
   border: 1px solid var(--surface-border);
   border-radius: 0.875rem;
   background: #fff;
+}
+
+.collection-stats {
+  overflow: hidden;
+
+  :deep(.q-item__section--avatar) {
+    min-width: 0;
+    color: var(--q-primary);
+  }
+
+  :deep(.q-item__label--caption) {
+    color: var(--text-muted);
+  }
 }
 
 .collection-controls {

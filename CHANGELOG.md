@@ -56,6 +56,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- Added an expandable Collection Stats panel with owned copy and printing totals and a Chart.js rarity breakdown. Search filters leave the totals unchanged, and copies assigned to binders count once.
 - Added binder names to trade search and allowed cards marked Available for trade to be offered from a binder. Trades use loose copies first and update any affected binder quantities in the same Firestore transaction. Updated Firestore rules to validate those reductions.
 - Added a History tab that lists completed trades newest first and shows each printing, condition, finish, quantity, and recorded price per copy.
 - Added a regression test for assigned and unassigned copy counts after binder and inventory edits.
