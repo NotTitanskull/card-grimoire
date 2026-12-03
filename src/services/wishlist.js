@@ -1,13 +1,14 @@
 import {
   collection,
-  deleteDoc,
   doc,
+  getDocFromServer,
   getDocs,
   orderBy,
   query,
   runTransaction,
   serverTimestamp,
   updateDoc,
+  writeBatch,
 } from 'firebase/firestore'
 import { CardFactory } from '../factories/CardFactory.js'
 import { WishlistEntry } from '../models/WishlistEntry.js'
@@ -22,16 +23,51 @@ function wishlistCollection(userId) {
   if (typeof userId !== 'string' || !userId.trim() || userId.includes('/')) {
     throw new TypeError('A valid user ID is required.')
   }
+  return collection(db, 'users', userId, 'wishlist')
+}
+
+function previousWishlistCollection(userId) {
   return collection(db, 'users', userId, 'wishlistEntries')
 }
 
 /**
- * Loads an account's wanted printings, newest first.
+ * Moves a saved entry to the renamed collection without overwriting a current entry.
+ * @param {import('firebase/firestore').DocumentReference} previousRef Original entry reference.
+ * @param {import('firebase/firestore').DocumentReference} currentRef Renamed entry reference.
+ */
+async function moveWishlistEntry(previousRef, currentRef) {
+  try {
+    await runTransaction(db, async (transaction) => {
+      const previous = await transaction.get(previousRef)
+      if (!previous.exists()) return
+
+      const current = await transaction.get(currentRef)
+      if (current.exists()) return
+
+      transaction.set(currentRef, previous.data())
+      transaction.delete(previousRef)
+    })
+  } catch (error) {
+    // Another tab can move the entry before Firestore evaluates this transaction's rules.
+    if (error.code !== 'permission-denied' || (await getDocFromServer(previousRef)).exists()) {
+      throw error
+    }
+  }
+}
+
+/**
+ * Moves entries saved before the rename, then loads wanted printings newest first.
  * @param {string} userId Firebase Authentication UID.
  * @returns {Promise<WishlistRecord[]>}
  */
 export async function getWishlistEntries(userId) {
-  const snapshot = await getDocs(query(wishlistCollection(userId), orderBy('createdAt', 'desc')))
+  const current = wishlistCollection(userId)
+  const previous = await getDocs(previousWishlistCollection(userId))
+  await Promise.all(
+    previous.docs.map((entry) => moveWishlistEntry(entry.ref, doc(current, entry.id))),
+  )
+
+  const snapshot = await getDocs(query(current, orderBy('createdAt', 'desc')))
   return snapshot.docs.map((document) => {
     const { card, desiredQuantity } = document.data()
     return {
@@ -51,10 +87,16 @@ export async function getWishlistEntries(userId) {
 export async function addWishlistEntry(userId, entry) {
   const { card, desiredQuantity } = new WishlistEntry(entry.card, entry.desiredQuantity)
   const reference = doc(wishlistCollection(userId), card.scryfallId)
+  const previousRef = doc(previousWishlistCollection(userId), card.scryfallId)
 
   await runTransaction(db, async (transaction) => {
-    const existing = await transaction.get(reference)
-    if (existing.exists()) throw new WishlistEntryExistsError('This printing is already wanted.')
+    const [existing, previous] = await Promise.all([
+      transaction.get(reference),
+      transaction.get(previousRef),
+    ])
+    if (existing.exists() || previous.exists()) {
+      throw new WishlistEntryExistsError('This printing is already wanted.')
+    }
 
     transaction.set(reference, {
       card: CardFactory.toStoredData(card),
@@ -89,5 +131,10 @@ export async function removeWishlistEntry(userId, printingId) {
   if (typeof printingId !== 'string' || !printingId.trim() || printingId.includes('/')) {
     throw new TypeError('A valid printing ID is required.')
   }
-  await deleteDoc(doc(wishlistCollection(userId), printingId))
+  const currentRef = doc(wishlistCollection(userId), printingId)
+  const previousRef = doc(previousWishlistCollection(userId), printingId)
+  const batch = writeBatch(db)
+  batch.delete(currentRef)
+  batch.delete(previousRef)
+  await batch.commit()
 }

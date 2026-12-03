@@ -198,7 +198,11 @@ service cloud.firestore {
         && request.resource.data.get('notes', '') is string;
     }
 
-    match /users/{userId}/wishlistEntries/{printingId} {
+    match /users/{userId}/wishlist/{printingId} {
+      function previousEntry() {
+        return /databases/$(database)/documents/users/$(userId)/wishlistEntries/$(printingId);
+      }
+
       function isValidWishlistEntry(data) {
         let fields = ['card', 'desiredQuantity', 'createdAt', 'updatedAt'];
         return data.keys().hasAll(fields)
@@ -208,20 +212,37 @@ service cloud.firestore {
           && isSafeNonnegativeInteger(data.desiredQuantity)
           && data.desiredQuantity > 0
           && data.createdAt is timestamp
-          && data.updatedAt == request.time;
+          && data.updatedAt is timestamp;
+      }
+
+      function isNewEntry() {
+        return !exists(previousEntry())
+          && request.resource.data.createdAt == request.time
+          && request.resource.data.updatedAt == request.time;
+      }
+
+      function isMovedEntry() {
+        return exists(previousEntry())
+          && !existsAfter(previousEntry())
+          && request.resource.data == get(previousEntry()).data;
       }
 
       allow read, delete: if isOwner(userId);
 
       allow create: if isOwner(userId)
         && isValidWishlistEntry(request.resource.data)
-        && request.resource.data.createdAt == request.time;
+        && (isNewEntry() || isMovedEntry());
 
       allow update: if isOwner(userId)
         && isValidWishlistEntry(request.resource.data)
+        && request.resource.data.updatedAt == request.time
         && request.resource.data.diff(resource.data).affectedKeys().hasOnly([
           'desiredQuantity', 'updatedAt'
         ]);
+    }
+
+    match /users/{userId}/wishlistEntries/{printingId} {
+      allow read, delete: if isOwner(userId);
     }
 
     match /{document=**} {

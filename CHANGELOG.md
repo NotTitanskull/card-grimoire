@@ -9,6 +9,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- Renamed the Firestore wishlist collection to `wishlist`. Opening the Wishlist moves previously saved entries and preserves their quantities and timestamps.
 - Set the browser tab title to Card Grimoire and documented the live app, local Firebase setup, tests, and Hosting deployment in the README.
 - Added Firebase Hosting configuration for serving the production build.
 - Moved shared Sass to `src/styles` and switched app-owned classes to descriptive kebab-case.
