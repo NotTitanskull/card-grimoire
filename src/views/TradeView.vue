@@ -11,6 +11,7 @@ import TradePriceStatus from '../components/trade/TradePriceStatus.vue'
 import TradeReviewDialog from '../components/trade/TradeReviewDialog.vue'
 import TradeHistory from '../components/trade/TradeHistory.vue'
 import TradeGivingPicker from '../components/trade/TradeGivingPicker.vue'
+import SegmentedTabs from '../components/layout/SegmentedTabs.vue'
 
 /** @typedef {import('../composables/useTradeDraft.js').TradeOption} TradeOption */
 
@@ -34,6 +35,10 @@ const loadError = ref('')
 const pickerOpen = ref(false)
 const receivingOpen = ref(false)
 const reviewOpen = ref(false)
+const tradeSegments = [
+  { name: 'compare', label: 'Compare', icon: 'swap_horiz' },
+  { name: 'history', label: 'History', icon: 'history' },
+]
 const activeTab = ref('compare')
 const tradeSaved = ref(false)
 const receivingError = ref('')
@@ -242,18 +247,12 @@ watch(
     <q-banner v-if="tradeSaved" class="bg-green-1 text-positive q-mb-md" role="status">
       Trade completed. Your inventory was updated.
     </q-banner>
-    <q-tabs
+    <SegmentedTabs
       v-model="activeTab"
-      inline-label
-      active-color="primary"
-      no-caps
+      :segments="tradeSegments"
       aria-label="Trade views"
-      class="trade-tabs q-mb-md"
-      :class="{ 'trade-tabs-history': activeTab === 'history' }"
-    >
-      <q-tab name="compare" label="Compare" icon="swap_horiz" :ripple="false" />
-      <q-tab name="history" label="History" icon="history" :ripple="false" />
-    </q-tabs>
+      class="q-mb-md"
+    />
 
     <template v-if="activeTab === 'compare'">
       <div class="trade-panels">
@@ -479,94 +478,6 @@ watch(
 </template>
 
 <style scoped>
-.trade-tabs {
-  --switch-inset: 0.25rem;
-  --switch-outer-radius: 0.625rem;
-
-  isolation: isolate;
-  width: 16rem;
-  max-width: 100%;
-  padding: var(--switch-inset);
-  border: 1px solid var(--surface-border);
-  border-radius: 0.875rem;
-  background: var(--surface-muted);
-}
-
-.trade-tabs::before {
-  --thumb-start-radius: var(--switch-outer-radius);
-  --thumb-end-radius: 0;
-
-  content: '';
-  position: absolute;
-  z-index: -1;
-  inset-block: var(--switch-inset);
-  inset-inline-start: var(--switch-inset);
-  inline-size: calc(50% - var(--switch-inset));
-  border-start-start-radius: var(--thumb-start-radius);
-  border-end-start-radius: var(--thumb-start-radius);
-  border-start-end-radius: var(--thumb-end-radius);
-  border-end-end-radius: var(--thumb-end-radius);
-  background: #fff;
-  box-shadow: 0 1px 2px #19263b14;
-  pointer-events: none;
-  transition: inset-inline-start 180ms ease;
-}
-
-.trade-tabs-history::before {
-  --thumb-start-radius: 0;
-  --thumb-end-radius: var(--switch-outer-radius);
-
-  inset-inline-start: 50%;
-}
-
-.trade-tabs :deep(.q-tab) {
-  flex: 1 1 0;
-  min-height: 2.75rem;
-}
-
-.trade-tabs :deep(.q-tab:first-child) {
-  border-start-start-radius: var(--switch-outer-radius);
-  border-end-start-radius: var(--switch-outer-radius);
-}
-
-.trade-tabs :deep(.q-tab:last-child) {
-  border-start-end-radius: var(--switch-outer-radius);
-  border-end-end-radius: var(--switch-outer-radius);
-}
-
-.trade-tabs :deep(.q-tab > .q-focus-helper) {
-  opacity: 0;
-}
-
-.trade-tabs :deep(.q-tab:focus-visible) {
-  outline: 2px solid var(--q-primary);
-  outline-offset: -2px;
-}
-
-.trade-tabs :deep(.q-tab__indicator) {
-  display: none;
-}
-
-@media (any-hover: hover) {
-  .trade-tabs :deep(.q-tab--inactive:hover) {
-    background: color-mix(in srgb, var(--q-primary) 5%, transparent);
-    opacity: 1;
-  }
-}
-
-@media (max-width: 640px) {
-  .trade-tabs {
-    width: 100%;
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .trade-tabs::before,
-  .trade-tabs :deep(.q-tab) {
-    transition: none;
-  }
-}
-
 .trade-panels {
   display: grid;
   gap: 1rem;

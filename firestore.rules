@@ -197,6 +197,33 @@ service cloud.firestore {
         && request.resource.data.createdAt == request.time
         && request.resource.data.get('notes', '') is string;
     }
+
+    match /users/{userId}/wishlistEntries/{printingId} {
+      function isValidWishlistEntry(data) {
+        let fields = ['card', 'desiredQuantity', 'createdAt', 'updatedAt'];
+        return data.keys().hasAll(fields)
+          && data.keys().hasOnly(fields)
+          && isValidCard(data.card)
+          && data.card.scryfallId == printingId
+          && isSafeNonnegativeInteger(data.desiredQuantity)
+          && data.desiredQuantity > 0
+          && data.createdAt is timestamp
+          && data.updatedAt == request.time;
+      }
+
+      allow read, delete: if isOwner(userId);
+
+      allow create: if isOwner(userId)
+        && isValidWishlistEntry(request.resource.data)
+        && request.resource.data.createdAt == request.time;
+
+      allow update: if isOwner(userId)
+        && isValidWishlistEntry(request.resource.data)
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly([
+          'desiredQuantity', 'updatedAt'
+        ]);
+    }
+
     match /{document=**} {
       allow read, write: if false;
     }

@@ -1,5 +1,5 @@
 <script setup>
-import { computed, markRaw, onUnmounted, ref, shallowRef, watch } from 'vue'
+import { computed, defineAsyncComponent, markRaw, onUnmounted, ref, shallowRef, watch } from 'vue'
 import { useAuthStore } from '../stores/auth.js'
 import {
   createCollectionEntry,
@@ -16,15 +16,19 @@ import CollectionRarityChart from '../components/cards/CollectionRarityChart.vue
 import InventoryForm from '../components/cards/InventoryForm.vue'
 import DialogFrame from '../components/layout/DialogFrame.vue'
 import ResponsiveAddButton from '../components/layout/ResponsiveAddButton.vue'
+import SegmentedTabs from '../components/layout/SegmentedTabs.vue'
 import { summarizeCollection } from '../models/collectionStats.js'
 
 /** @typedef {import('../services/collection.js').CollectionRecord} CollectionRecord */
 
+const WishlistPanel = defineAsyncComponent(() => import('../components/wishlist/WishlistPanel.vue'))
 const authStore = useAuthStore()
 const saving = ref(false)
 const saveError = ref('')
 const successMessage = ref('')
 const dialogOpen = ref(false)
+const wishlistAddOpen = ref(false)
+const activeTab = ref('owned')
 const selectedPrinting = ref(null)
 /** @type {import('vue').Ref<CollectionRecord[]>} */
 const inventory = ref([])
@@ -70,7 +74,16 @@ const collectionSortOptions = [
   { label: 'Name: A–Z', value: 'name-asc' },
   { label: 'Name: Z–A', value: 'name-desc' },
 ]
+const collectionSegments = [
+  { name: 'owned', label: 'Owned', icon: 'collections_bookmark', panelId: 'collection-owned' },
+  { name: 'wishlist', label: 'Wishlist', icon: 'bookmark_border', panelId: 'collection-wishlist' },
+]
 const cardNameOrder = new Intl.Collator(undefined, { sensitivity: 'base', numeric: true })
+
+function openAddDialog() {
+  if (activeTab.value === 'wishlist') wishlistAddOpen.value = true
+  else dialogOpen.value = true
+}
 
 const addCardStep = computed(() => {
   if (returnToPrinting.value && selectedPrinting.value) return 'variant'
@@ -387,6 +400,8 @@ watch(
   () => authStore.user?.uid,
   () => {
     inventory.value = []
+    activeTab.value = 'owned'
+    wishlistAddOpen.value = false
     collectionSearch.value = ''
     collectionSort.value = 'name-asc'
     statsOpen.value = false
@@ -432,17 +447,34 @@ onUnmounted(() => {
   <section>
     <header class="collection-page-header">
       <h1 class="text-h4 text-weight-bold q-ma-none">My Collection</h1>
-      <ResponsiveAddButton label="Add card" @click="dialogOpen = true" />
+      <ResponsiveAddButton
+        :label="activeTab === 'owned' ? 'Add card' : 'Add to wishlist'"
+        @click="openAddDialog"
+      />
     </header>
 
+    <SegmentedTabs
+      v-model="activeTab"
+      :segments="collectionSegments"
+      aria-label="Collection views"
+      class="q-mt-md"
+    />
+
     <q-banner
-      v-if="successMessage"
+      v-if="activeTab === 'owned' && successMessage"
       class="bg-green-1 text-positive rounded-borders q-mt-md"
       role="status"
     >
       {{ successMessage }}
     </q-banner>
-    <div class="collection-inventory" :aria-busy="collectionLoading">
+    <div
+      v-if="activeTab === 'owned'"
+      id="collection-owned"
+      class="collection-inventory"
+      role="tabpanel"
+      aria-labelledby="collection-owned-tab"
+      :aria-busy="collectionLoading"
+    >
       <q-expansion-item
         v-if="inventory.length && !collectionLoading && !collectionError"
         v-model="statsOpen"
@@ -589,6 +621,16 @@ onUnmounted(() => {
         <p v-else>Your collection is empty. Add a card to get started.</p>
       </div>
     </div>
+    <WishlistPanel
+      v-else-if="authStore.user?.uid"
+      id="collection-wishlist"
+      :key="authStore.user.uid"
+      v-model:add-open="wishlistAddOpen"
+      :user-id="authStore.user.uid"
+      class="collection-inventory"
+      role="tabpanel"
+      aria-labelledby="collection-wishlist-tab"
+    />
     <CardActionsDialog
       v-model="cardActionsOpen"
       :entry="cardActionsRecord?.entry"
@@ -804,9 +846,7 @@ onUnmounted(() => {
 }
 
 .collection-controls,
-.collection-stats,
-.collection-list-row,
-.collection-empty {
+.collection-stats {
   border: 1px solid var(--surface-border);
   border-radius: 0.875rem;
   background: #fff;
@@ -847,175 +887,6 @@ onUnmounted(() => {
   @media (max-width: 360px) {
     grid-template-columns: minmax(0, 1fr);
   }
-}
-
-.collection-list {
-  display: grid;
-  gap: 0.625rem;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-.collection-list-row {
-  display: flex;
-  gap: 0.25rem;
-  min-width: 0;
-  padding: 0.375rem;
-}
-
-.collection-card-row {
-  display: flex;
-  flex: 1;
-  align-items: center;
-  gap: 0.75rem;
-  min-width: 0;
-  padding: 0.375rem;
-  border: 0;
-  border-radius: 0.625rem;
-  background: none;
-  color: inherit;
-  cursor: pointer;
-  font: inherit;
-  text-align: start;
-
-  &:focus-visible {
-    outline: 2px solid var(--q-primary);
-    outline-offset: -2px;
-  }
-
-  @media (any-hover: hover) {
-    &:hover:not(:disabled) {
-      background-color: color-mix(in srgb, var(--q-primary) 5%, white);
-
-      .collection-card-title {
-        color: var(--q-primary);
-      }
-    }
-  }
-
-  &:disabled {
-    cursor: default;
-    opacity: 0.6;
-  }
-}
-
-.collection-card-thumbnail {
-  flex-shrink: 0;
-  width: 3rem;
-  height: 4.1875rem;
-  border-radius: 0.375rem;
-  object-fit: contain;
-}
-
-.collection-thumbnail-fallback {
-  display: grid;
-  place-items: center;
-  background: var(--surface-muted);
-  color: var(--text-muted);
-}
-
-.collection-card-summary {
-  display: grid;
-  gap: 0.125rem;
-  min-width: 0;
-  overflow-wrap: anywhere;
-}
-
-.collection-card-title {
-  font-size: 1rem;
-  font-weight: 700;
-  line-height: 1.35;
-}
-
-.collection-printing,
-.collection-card-tags {
-  display: flex;
-  flex-wrap: wrap;
-}
-
-.collection-printing {
-  gap: 0 0.375rem;
-  color: var(--text-muted);
-  font-size: 0.8125rem;
-}
-
-.collection-card-tags {
-  gap: 0.25rem;
-  margin-top: 0.25rem;
-}
-
-.collection-tag,
-.collection-quantity {
-  border-radius: 0.375rem;
-  background: var(--surface-muted);
-}
-
-.collection-tag {
-  padding: 0.125rem 0.375rem;
-  color: var(--text-muted);
-  font-size: 0.75rem;
-
-  .q-icon {
-    margin-inline-end: 0.125rem;
-  }
-}
-
-.collection-tag-trade {
-  background: var(--secondary-surface);
-  color: var(--q-secondary);
-}
-
-.collection-row-actions {
-  display: flex;
-  flex: 0 0 auto;
-  align-items: center;
-  justify-content: center;
-  gap: 0.375rem;
-  padding-inline-end: 0.25rem;
-
-  @media (max-width: 480px) {
-    flex-direction: column;
-    gap: 0.125rem;
-    padding-inline-end: 0;
-  }
-}
-
-.collection-quantity {
-  padding: 0.25rem 0.5rem;
-  color: var(--q-primary);
-  font-size: 0.8125rem;
-  font-weight: 600;
-  font-variant-numeric: tabular-nums;
-  white-space: nowrap;
-}
-
-.collection-row-menu {
-  width: 2.75rem;
-  height: 2.75rem;
-  color: var(--text-muted);
-}
-
-.collection-empty {
-  display: grid;
-  justify-items: center;
-  gap: 0.625rem;
-  padding: 2rem 1rem;
-  color: var(--text-muted);
-  text-align: center;
-
-  p {
-    margin: 0;
-  }
-
-  .q-icon {
-    font-size: 1.75rem;
-    color: var(--q-primary);
-  }
-}
-
-.collection-error {
-  border-radius: 0.875rem;
 }
 
 .delete-entry-preview {

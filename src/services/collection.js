@@ -10,6 +10,7 @@ import {
   runTransaction,
 } from 'firebase/firestore'
 import { InventoryFactory } from '../factories/InventoryFactory.js'
+import { CardFactory } from '../factories/CardFactory.js'
 import { db } from './firestore.js'
 
 /** @typedef {import('../models/Inventory.js').Inventory} Inventory */
@@ -21,21 +22,9 @@ import { db } from './firestore.js'
  */
 export function serializeNewInventoryEntry(entry) {
   const validated = InventoryFactory.copy(entry)
-  const card = validated.card
 
   return {
-    card: {
-      scryfallId: card.scryfallId,
-      oracleId: card.oracleId,
-      name: card.name,
-      setCode: card.setCode,
-      setName: card.setName,
-      collectorNumber: card.collectorNumber,
-      typeLine: card.typeLine,
-      rarity: card.rarity,
-      imageUrl: card.imageUrl,
-      finishes: [...card.finishes],
-    },
+    card: CardFactory.toStoredData(validated.card),
     quantity: validated.quantity,
     condition: validated.condition,
     finish: validated.finish,

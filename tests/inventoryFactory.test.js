@@ -197,6 +197,7 @@ test('service writes the existing schema and restores models with separate metad
   const timestamp = { seconds: 123 }
   const factory = new Function(
     'InventoryFactory',
+    'CardFactory',
     'db',
     'addDoc',
     'collection',
@@ -212,6 +213,7 @@ test('service writes the existing schema and restores models with separate metad
   )
   const service = factory(
     InventoryFactory,
+    CardFactory,
     {},
     async (_reference, data) => {
       stored = data

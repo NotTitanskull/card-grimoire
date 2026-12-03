@@ -15,7 +15,7 @@ Each user's private data lives under their Firebase Authentication UID:
 - users/{userId}
 - users/{userId}/inventory/{entryId}
 - users/{userId}/binders/{binderId}
-- users/{userId}/wishlistEntries/{wishlistEntryId}
+- users/{userId}/wishlistEntries/{printingId}
 - users/{userId}/trades/{tradeId}
 
 Firebase Authentication manages credentials. Application documents
@@ -108,11 +108,10 @@ Fields:
 
 - card: card printing information.
 - desiredQuantity: positive integer.
-- preferredFinish: supported finish, or null for no preference.
-- notes: optional text.
 - createdAt: creation timestamp.
 - updatedAt: most recent modification timestamp.
 
+The document ID is the Scryfall printing ID, so each printing has one wanted quantity per user.
 Wishlist quantities do not contribute to collection totals.
 
 ## Saved trade

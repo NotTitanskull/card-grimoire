@@ -38,4 +38,23 @@ export class CardFactory {
   static fromStoredData(data) {
     return new Card(data)
   }
+
+  /**
+   * Creates the plain card snapshot stored in an inventory or wishlist document.
+   * @param {Card} card Card printing to serialize.
+   */
+  static toStoredData(card) {
+    return {
+      scryfallId: card.scryfallId,
+      oracleId: card.oracleId,
+      name: card.name,
+      setCode: card.setCode,
+      setName: card.setName,
+      collectorNumber: card.collectorNumber,
+      typeLine: card.typeLine,
+      rarity: card.rarity,
+      imageUrl: card.imageUrl,
+      finishes: [...card.finishes],
+    }
+  }
 }

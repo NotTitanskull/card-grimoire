@@ -2,6 +2,7 @@
 @use 'forms';
 @use 'dialogs';
 @use 'select-options';
+@use 'collection-cards';
 
 :root {
   --surface-border: #{theme.$surface-border};

@@ -36,6 +36,8 @@ npm run preview
 
 Firebase Hosting serves the `dist` directory. With the Firebase CLI signed in to an account that has Hosting access, run `firebase deploy --only hosting --project card-grimoire` after building with the production Firebase configuration.
 
+When shipping changes that depend on new Firestore rules, deploy the rules and Hosting with `firebase deploy --only firestore:rules,hosting --project card-grimoire`.
+
 ## Changelog
 
 See [CHANGELOG.md](CHANGELOG.md) for notable changes.
