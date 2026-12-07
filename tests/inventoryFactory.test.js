@@ -48,6 +48,37 @@ function ownership(entry) {
   )
 }
 
+test('Scryfall card imports prefer WebP and support both JPEG keys and card faces', () => {
+  const printing = {
+    id: 'printing-id',
+    name: 'Example card',
+    set: 'tst',
+    set_name: 'Test set',
+    collector_number: '12',
+    finishes: ['nonfoil'],
+  }
+  const images = {
+    grid: 'https://cards.example/grid.webp',
+    jpeg: 'https://cards.example/jpeg.jpg',
+    normal: 'https://cards.example/normal.jpg',
+  }
+
+  assert.equal(CardFactory.fromScryfall({ ...printing, image_uris: images }).imageUrl, images.grid)
+  assert.equal(
+    CardFactory.fromScryfall({ ...printing, image_uris: { jpeg: images.jpeg } }).imageUrl,
+    images.jpeg,
+  )
+  assert.equal(
+    CardFactory.fromScryfall({ ...printing, image_uris: { normal: images.normal } }).imageUrl,
+    images.normal,
+  )
+  assert.equal(
+    CardFactory.fromScryfall({ ...printing, card_faces: [{ image_uris: images }] }).imageUrl,
+    images.grid,
+  )
+  assert.equal(CardFactory.fromScryfall(printing).imageUrl, '')
+})
+
 test('new entries choose a finish the printing actually offers', () => {
   const card = CardFactory.fromStoredData(storedEntry().card)
   const entry = InventoryFactory.create(card)

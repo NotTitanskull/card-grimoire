@@ -1,5 +1,10 @@
 import { Card } from '../models/Card.js'
 
+/** @param {{ grid?: string, jpeg?: string, normal?: string } | undefined} images Scryfall image URLs. */
+function fullCardImage(images) {
+  return images?.grid || images?.jpeg || images?.normal || ''
+}
+
 /**
  * Constructs Card models from supported data sources.
  */
@@ -24,7 +29,8 @@ export class CardFactory {
       collectorNumber: printing.collector_number,
       typeLine: printing.type_line ?? '',
       rarity: printing.rarity ?? '',
-      imageUrl: printing.image_uris?.normal ?? printing.card_faces?.[0]?.image_uris?.normal ?? '',
+      imageUrl:
+        fullCardImage(printing.image_uris) || fullCardImage(printing.card_faces?.[0]?.image_uris),
       finishes: printing.finishes,
     })
   }

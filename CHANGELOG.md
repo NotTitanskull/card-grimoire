@@ -9,6 +9,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- Prefer Scryfall's WebP card images and recognize both JPEG field names for card lookups.
 - Renamed the Firestore wishlist collection to `wishlist`. Opening the Wishlist moves previously saved entries and preserves their quantities and timestamps.
 - Set the browser tab title to Card Grimoire and documented the live app, local Firebase setup, tests, and Hosting deployment in the README.
 - Added Firebase Hosting configuration for serving the production build.
