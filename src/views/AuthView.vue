@@ -1,7 +1,7 @@
 <script setup>
 import { ref } from 'vue'
 import { useRouter } from 'vue-router'
-import { loginUser, registerUser } from '../services/auth'
+import { loginUser, registerUser, requestPasswordReset } from '../services/auth'
 
 const router = useRouter()
 
@@ -10,23 +10,35 @@ const email = ref('')
 const password = ref('')
 const submitting = ref(false)
 const errorMessage = ref('')
+const resetRequested = ref(false)
+
+const submitLabels = {
+  login: 'Sign in',
+  register: 'Create account',
+  reset: 'Send reset link',
+}
 
 const emailRules = [(value) => Boolean(value.trim()) || 'Enter your email address.']
 
 const passwordRules = [(value) => Boolean(value) || 'Enter your password.']
 
 /**
- * Submits credentials through the authentication service.
- * Navigates to the collection when authentication succeeds.
+ * Submits credentials or requests a password reset through the authentication service.
  * @returns {Promise<void>}
  */
 async function submit() {
-  if (submitting.value) return
+  if (submitting.value || resetRequested.value) return
 
   submitting.value = true
   errorMessage.value = ''
 
   try {
+    if (mode.value === 'reset') {
+      await requestPasswordReset(email.value)
+      resetRequested.value = true
+      return
+    }
+
     if (mode.value === 'register') {
       await registerUser(email.value, password.value)
     } else {
@@ -50,7 +62,11 @@ async function submit() {
       'auth/network-request-failed': 'Unable to connect. Check your connection and try again.',
     }
 
-    errorMessage.value = messages[error.code] ?? 'Authentication failed. Please try again.'
+    const fallback =
+      mode.value === 'reset'
+        ? 'Unable to send a reset link. Please try again.'
+        : 'Authentication failed. Please try again.'
+    errorMessage.value = messages[error.code] ?? fallback
   } finally {
     submitting.value = false
   }
@@ -58,36 +74,44 @@ async function submit() {
 
 /**
  * Clears sensitive input and feedback when switching form modes.
+ * @param {'login' | 'register' | 'reset'} nextMode Target form.
  * @returns {void}
  */
-function resetFeedback() {
+function changeMode(nextMode) {
+  mode.value = nextMode
   password.value = ''
   errorMessage.value = ''
+  resetRequested.value = false
 }
 </script>
 
 <template>
   <section class="auth-page">
-    <h1 class="text-h4 text-weight-bold q-mt-none q-mb-sm">Your Card Grimoire</h1>
-    <p>Sign in or create an account to manage your collection.</p>
+    <h1 class="text-h4 text-weight-bold q-mt-none q-mb-sm">
+      {{ mode === 'reset' ? 'Reset your password' : 'Your Card Grimoire' }}
+    </h1>
+    <p v-if="mode === 'reset' && !resetRequested">Enter the email address you use to sign in.</p>
+    <p v-else-if="mode !== 'reset'">Sign in or create an account to manage your collection.</p>
 
     <q-card flat bordered>
       <q-tabs
-        v-model="mode"
+        v-if="mode !== 'reset'"
+        :model-value="mode"
         active-color="primary"
         indicator-color="primary"
         no-caps
-        @update:model-value="resetFeedback"
+        @update:model-value="changeMode"
       >
         <q-tab name="login" label="Sign in" :disable="submitting" />
         <q-tab name="register" label="Create account" :disable="submitting" />
       </q-tabs>
 
-      <q-separator />
+      <q-separator v-if="mode !== 'reset'" />
 
       <q-card-section>
         <q-form :key="mode" class="q-gutter-y-md" @submit="submit">
           <q-input
+            v-if="!resetRequested"
             v-model="email"
             label="Email address"
             type="email"
@@ -96,9 +120,11 @@ function resetFeedback() {
             hide-bottom-space
             :rules="emailRules"
             :disable="submitting"
+            :autofocus="mode === 'reset'"
           />
 
           <q-input
+            v-if="mode !== 'reset'"
             v-model="password"
             label="Password"
             type="password"
@@ -109,18 +135,49 @@ function resetFeedback() {
             :disable="submitting"
           />
 
+          <div v-if="mode === 'login'" class="row justify-end">
+            <q-btn
+              flat
+              no-caps
+              color="primary"
+              label="Forgot password?"
+              :disable="submitting"
+              @click="changeMode('reset')"
+            />
+          </div>
+
           <q-banner v-if="errorMessage" class="bg-red-1 text-negative rounded-borders" role="alert">
             {{ errorMessage }}
           </q-banner>
 
           <q-btn
+            v-if="!resetRequested"
             type="submit"
             color="primary"
             class="full-width"
-            :label="mode === 'register' ? 'Create account' : 'Sign in'"
+            :label="submitLabels[mode]"
             :loading="submitting"
             :disable="submitting"
             no-caps
+          />
+
+          <q-banner
+            v-if="resetRequested"
+            class="bg-green-1 text-positive rounded-borders"
+            role="status"
+          >
+            If an account exists for that email, you’ll receive a link to reset your password.
+          </q-banner>
+
+          <q-btn
+            v-if="mode === 'reset'"
+            flat
+            no-caps
+            color="primary"
+            class="full-width"
+            label="Back to sign in"
+            :disable="submitting"
+            @click="changeMode('login')"
           />
         </q-form>
       </q-card-section>

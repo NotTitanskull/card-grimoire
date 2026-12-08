@@ -7,8 +7,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+
+- Removed underlines from the header wordmark and navigation controls, including when Firefox forces link underlines.
+
 ### Changed
 
+- Updated the app header with a new Card Grimoire logo, an icon and text for Sign out, and a tinted active state for navigation links.
 - Prefer Scryfall's WebP card images and recognize both JPEG field names for card lookups.
 - Renamed the Firestore wishlist collection to `wishlist`. Opening the Wishlist moves previously saved entries and preserves their quantities and timestamps.
 - Set the browser tab title to Card Grimoire and documented the live app, local Firebase setup, tests, and Hosting deployment in the README.
@@ -58,6 +63,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- Added **Forgot password?** on the sign-in screen to request a reset link through Firebase Authentication.
 - Added **Mark as bought** in Wishlist. Save bought copies with their condition, finish, and optional purchase price. Any copies still wanted stay on the Wishlist.
 - Added a private Wishlist under My Collection. Use the Owned and Wishlist switch to save specific printings, edit wanted quantities, or remove entries while keeping collection totals independent.
 - Added an expandable Collection Stats panel with owned copy and printing totals and a Chart.js rarity breakdown. Search filters leave the totals unchanged, and copies assigned to binders count once.

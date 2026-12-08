@@ -36,15 +36,25 @@ async function handleLogout() {
   <div class="app-layout">
     <header class="app-header">
       <div class="page-container app-header-content">
-        <RouterLink class="app-brand" :to="{ name: 'collection' }"> Card Grimoire </RouterLink>
+        <RouterLink
+          class="app-brand"
+          :to="{ name: authStore.isAuthenticated ? 'collection' : 'auth' }"
+        >
+          <span class="app-brand-content">
+            <img src="/card-grimoire.png" width="36" height="36" alt="" />
+            <span>Card Grimoire</span>
+          </span>
+        </RouterLink>
 
         <AppNavigation v-if="authStore.isAuthenticated" class="desktop-navigation" />
 
         <q-btn
           v-if="authStore.isAuthenticated"
-          flat
+          class="sign-out-button"
+          outline
           no-caps
           color="primary"
+          icon="logout"
           label="Sign out"
           :loading="signingOut"
           :disable="signingOut"
@@ -103,22 +113,48 @@ async function handleLogout() {
     align-items: center;
     justify-content: space-between;
     min-height: 4.5rem;
-    gap: 1rem;
+    gap: clamp(0.5rem, 2.5vw, 1rem);
     flex-wrap: wrap;
     padding-block: 0.5rem;
   }
 }
 
 .app-brand {
-  color: inherit;
-  font-size: 1.5rem;
+  font-size: clamp(1.0625rem, 4.75vw, 1.375rem);
   font-weight: 700;
+  line-height: 1.2;
+  color: inherit;
   text-decoration: none;
+
+  &:hover {
+    color: $primary;
+  }
 
   &:focus-visible {
     outline: 3px solid $primary;
     outline-offset: 4px;
   }
+}
+
+.app-brand-content {
+  // An inline flex box keeps the wordmark separate from the link's text decoration.
+  display: inline-flex;
+  align-items: center;
+  gap: 0.625rem;
+  vertical-align: middle;
+
+  img {
+    display: block;
+    flex-shrink: 0;
+    width: clamp(2rem, 9vw, 2.25rem);
+    height: auto;
+  }
+}
+
+.sign-out-button {
+  flex-shrink: 0;
+  border-radius: 0.75rem;
+  padding-inline: clamp(0.5rem, 2vw, 0.75rem);
 }
 
 .app-main {

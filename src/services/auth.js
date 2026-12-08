@@ -1,5 +1,6 @@
 import {
   createUserWithEmailAndPassword,
+  sendPasswordResetEmail,
   signInWithEmailAndPassword,
   signOut,
   onAuthStateChanged,
@@ -25,6 +26,20 @@ export function registerUser(email, password) {
  */
 export function loginUser(email, password) {
   return signInWithEmailAndPassword(auth, email.trim(), password)
+}
+
+/**
+ * Requests a Firebase Authentication reset link without exposing account existence.
+ * @param {string} email Email address entered in the reset form.
+ * @returns {Promise<void>}
+ */
+export async function requestPasswordReset(email) {
+  try {
+    await sendPasswordResetEmail(auth, email.trim())
+  } catch (error) {
+    // Projects without email enumeration protection can report this explicitly.
+    if (error.code !== 'auth/user-not-found') throw error
+  }
 }
 
 /**
