@@ -157,7 +157,7 @@ test('markRaw keeps restored private-field models usable inside Vue records', ()
 })
 
 // Exercise the actual script-setup submit handler without a browser or database write.
-function form(initialEntry) {
+function form(initialEntry, quantityOptions = {}) {
   const filename = new URL('../src/components/cards/InventoryForm.vue', import.meta.url)
   const { descriptor } = parse(readFileSync(filename, 'utf8'))
   const script = descriptor.scriptSetup.content.replace(/^import .*$/gm, '')
@@ -165,6 +165,8 @@ function form(initialEntry) {
   const props = {
     card: initialEntry?.card ?? CardFactory.fromStoredData(storedEntry().card),
     initialEntry,
+    initialQuantity: 1,
+    ...quantityOptions,
     saving: false,
     saveError: '',
   }
@@ -189,6 +191,20 @@ function form(initialEntry) {
   )
   return { ...state, events, props }
 }
+
+test('the purchase form starts at the wanted quantity and only accepts up to that amount', () => {
+  const purchase = form(null, { initialQuantity: 3, maxQuantity: 3 })
+  assert.equal(purchase.quantity.value, 3)
+
+  purchase.quantity.value = 4
+  purchase.submitEntry()
+  assert.equal(purchase.events.length, 0)
+  assert.match(purchase.errorMessage.value, /at most 3/)
+
+  purchase.quantity.value = 2
+  purchase.submitEntry()
+  assert.equal(purchase.events[0][1].quantity, 2)
+})
 
 test('form emits a model for adding and an isolated updated model for editing', () => {
   const add = form(null)

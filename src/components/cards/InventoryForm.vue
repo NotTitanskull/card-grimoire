@@ -22,6 +22,8 @@ const props = defineProps({
     type: Inventory,
     default: null,
   },
+  initialQuantity: { type: Number, default: 1 },
+  maxQuantity: { type: Number, default: undefined },
   cancelLabel: { type: String, default: '' },
 })
 
@@ -29,7 +31,7 @@ const emit = defineEmits(['submit', 'cancel'])
 
 const finishLabels = { nonfoil: 'Nonfoil', foil: 'Foil', etched: 'Etched' }
 
-const quantity = ref(props.initialEntry?.quantity ?? 1)
+const quantity = ref(props.initialEntry?.quantity ?? props.initialQuantity)
 const condition = ref(props.initialEntry?.condition ?? 'Near Mint')
 const finish = ref(props.initialEntry?.finish ?? props.card.finishes[0])
 
@@ -87,6 +89,10 @@ function submitEntry() {
       availableForTrade: availableForTrade.value,
     }
 
+    if (props.maxQuantity != null && changes.quantity > props.maxQuantity) {
+      throw new TypeError(`Enter at most ${props.maxQuantity} wanted copies.`)
+    }
+
     if (props.initialEntry) {
       entry = InventoryFactory.copy(props.initialEntry)
       entry.updateDetails(changes)
@@ -138,6 +144,7 @@ function submitEntry() {
           type="number"
           label="Quantity"
           min="1"
+          :max="maxQuantity"
           step="1"
           required
         />

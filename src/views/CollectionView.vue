@@ -630,6 +630,7 @@ onUnmounted(() => {
       class="collection-inventory"
       role="tabpanel"
       aria-labelledby="collection-wishlist-tab"
+      @purchased="loadCollection"
     />
     <CardActionsDialog
       v-model="cardActionsOpen"

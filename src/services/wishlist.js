@@ -12,12 +12,16 @@ import {
 } from 'firebase/firestore'
 import { CardFactory } from '../factories/CardFactory.js'
 import { WishlistEntry } from '../models/WishlistEntry.js'
+import { serializeNewInventoryEntry } from './collection.js'
 import { db } from './firestore.js'
 
 /** @typedef {{ id: string, entry: WishlistEntry }} WishlistRecord */
 
 /** The selected printing is already on this account's wishlist. */
 export class WishlistEntryExistsError extends Error {}
+
+/** The saved wishlist quantity cannot cover this purchase. */
+export class WishlistPurchaseConflictError extends Error {}
 
 function wishlistCollection(userId) {
   if (typeof userId !== 'string' || !userId.trim() || userId.includes('/')) {
@@ -118,6 +122,41 @@ export async function updateWishlistEntry(userId, entry) {
   await updateDoc(doc(wishlistCollection(userId), card.scryfallId), {
     desiredQuantity,
     updatedAt: serverTimestamp(),
+  })
+}
+
+/**
+ * Adds bought copies to inventory and reduces the wanted quantity in one transaction.
+ * @param {string} userId Firebase Authentication UID.
+ * @param {string} purchaseId Inventory document ID reused when retrying this purchase.
+ * @param {import('../models/Inventory.js').Inventory} entry Printing and ownership details.
+ */
+export async function buyWishlistEntry(userId, purchaseId, entry) {
+  const data = serializeNewInventoryEntry(entry)
+  const printingId = data.card.scryfallId
+  const wishlistRef = doc(wishlistCollection(userId), printingId)
+  const previousRef = doc(previousWishlistCollection(userId), printingId)
+  const inventoryRef = doc(db, 'users', userId, 'inventory', purchaseId)
+
+  await runTransaction(db, async (transaction) => {
+    if ((await transaction.get(inventoryRef)).exists()) return
+
+    const wanted = await transaction.get(wishlistRef)
+    const desiredQuantity = wanted.data()?.desiredQuantity
+    if (!Number.isSafeInteger(desiredQuantity) || desiredQuantity < data.quantity) {
+      throw new WishlistPurchaseConflictError(
+        'The wanted quantity changed. Reopen the purchase to try again.',
+      )
+    }
+
+    transaction.set(inventoryRef, data)
+    const remaining = desiredQuantity - data.quantity
+    if (remaining > 0) {
+      transaction.update(wishlistRef, { desiredQuantity: remaining, updatedAt: serverTimestamp() })
+    } else {
+      transaction.delete(wishlistRef)
+      transaction.delete(previousRef)
+    }
   })
 }
 

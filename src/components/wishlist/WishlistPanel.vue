@@ -1,20 +1,24 @@
 <script setup>
 import { onBeforeUnmount, onMounted, ref, shallowRef } from 'vue'
 import CardLookupDialog from '../cards/CardLookupDialog.vue'
+import InventoryForm from '../cards/InventoryForm.vue'
 import DialogFrame from '../layout/DialogFrame.vue'
 import WishlistQuantityForm from './WishlistQuantityForm.vue'
 import {
   addWishlistEntry,
+  buyWishlistEntry,
   getWishlistEntries,
   removeWishlistEntry,
   updateWishlistEntry,
   WishlistEntryExistsError,
+  WishlistPurchaseConflictError,
 } from '../../services/wishlist.js'
 
 /** @typedef {import('../../services/wishlist.js').WishlistRecord} WishlistRecord */
 /** @typedef {import('../../models/WishlistEntry.js').WishlistEntry} WishlistEntry */
 
 const props = defineProps({ userId: { type: String, required: true } })
+const emit = defineEmits(['purchased'])
 const addOpen = defineModel('addOpen', { type: Boolean, required: true })
 /** @type {import('vue').ShallowRef<WishlistRecord[]>} */
 const records = shallowRef([])
@@ -24,8 +28,10 @@ const notice = ref('')
 const saving = ref(false)
 const saveError = ref('')
 const editOpen = ref(false)
+const purchaseOpen = ref(false)
 const removeOpen = ref(false)
 const selected = shallowRef(/** @type {WishlistRecord | null} */ (null))
+let purchaseId = ''
 let active = true
 
 async function loadWishlist() {
@@ -46,6 +52,14 @@ function openEdit(record) {
   selected.value = record
   saveError.value = ''
   editOpen.value = true
+}
+
+/** @param {WishlistRecord} record Saved printing to buy. */
+function openPurchase(record) {
+  selected.value = record
+  saveError.value = ''
+  purchaseId = crypto.randomUUID()
+  purchaseOpen.value = true
 }
 
 /** @param {WishlistRecord} record Saved printing to remove. */
@@ -80,6 +94,34 @@ async function saveEntry(entry) {
       error instanceof WishlistEntryExistsError
         ? 'This printing is already on your wishlist. Edit its wanted quantity from the list.'
         : 'Unable to save this wishlist entry. Please try again.'
+  } finally {
+    saving.value = false
+  }
+}
+
+/** @param {import('../../models/Inventory.js').Inventory} entry Bought copies and their details. */
+async function confirmPurchase(entry) {
+  if (saving.value) return
+
+  saveError.value = ''
+  notice.value = ''
+  saving.value = true
+
+  try {
+    await buyWishlistEntry(props.userId, purchaseId, entry)
+    if (!active) return
+
+    purchaseOpen.value = false
+    notice.value = `${entry.card.name} added to your collection.`
+    emit('purchased')
+    await loadWishlist()
+  } catch (error) {
+    if (error instanceof WishlistPurchaseConflictError) {
+      saveError.value = error.message
+      await loadWishlist()
+    } else {
+      saveError.value = 'Unable to save your purchase. Please try again.'
+    }
   } finally {
     saving.value = false
   }
@@ -185,6 +227,9 @@ onBeforeUnmount(() => {
           >
             <q-menu class="grimoire-options" anchor="bottom end" self="top end">
               <q-list>
+                <q-item v-close-popup clickable @click="openPurchase(record)">
+                  <q-item-section>Mark as bought</q-item-section>
+                </q-item>
                 <q-item v-close-popup clickable @click="openEdit(record)">
                   <q-item-section>Edit quantity</q-item-section>
                 </q-item>
@@ -222,6 +267,25 @@ onBeforeUnmount(() => {
         />
       </template>
     </CardLookupDialog>
+
+    <DialogFrame
+      v-model="purchaseOpen"
+      title="Mark as bought"
+      icon="shopping_cart"
+      :persistent="saving"
+    >
+      <InventoryForm
+        v-if="selected && purchaseOpen"
+        :card="selected.entry.card"
+        :initial-quantity="selected.entry.desiredQuantity"
+        :max-quantity="selected.entry.desiredQuantity"
+        :saving="saving"
+        :save-error="saveError"
+        cancel-label="Cancel"
+        @cancel="purchaseOpen = false"
+        @submit="confirmPurchase"
+      />
+    </DialogFrame>
 
     <DialogFrame v-model="editOpen" title="Edit wanted quantity" icon="edit" :persistent="saving">
       <WishlistQuantityForm
