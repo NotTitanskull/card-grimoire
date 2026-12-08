@@ -9,10 +9,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- Kept the floating Add button clear of the mobile navigation on Collection, Wishlist, and Binders.
+- Gave Collection, Trade, and Binders equal-width buttons in the mobile navigation.
 - Removed underlines from the header wordmark and navigation controls, including when Firefox forces link underlines.
 
 ### Changed
 
+- Restored the full-width blue line along the bottom edge of the active navigation tab.
 - Removed the navy tile behind the Card Grimoire logo and replaced the default favicon with the same mark.
 - Updated the app header with a new Card Grimoire logo, an icon and text for Sign out, and a tinted active state for navigation links.
 - Prefer Scryfall's WebP card images and recognize both JPEG field names for card lookups.

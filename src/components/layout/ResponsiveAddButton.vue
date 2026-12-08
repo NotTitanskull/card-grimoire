@@ -39,7 +39,7 @@ const emit = defineEmits(['click'])
   position: fixed;
   z-index: 90;
   right: calc(1rem + env(safe-area-inset-right, 0px));
-  bottom: var(--mobile-nav-clearance);
+  bottom: calc(var(--mobile-nav-clearance) + 0.75rem);
   width: 3rem;
   height: 3rem;
 }

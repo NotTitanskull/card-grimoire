@@ -8,13 +8,7 @@ const links = [
 
 <template>
   <nav aria-label="Main navigation">
-    <q-tabs
-      class="navigation-tabs"
-      active-color="primary"
-      indicator-color="transparent"
-      align="justify"
-      no-caps
-    >
+    <q-tabs active-color="primary" indicator-color="primary" align="justify" no-caps>
       <q-route-tab
         v-for="link in links"
         :key="link.name"
@@ -35,27 +29,20 @@ const links = [
 </template>
 
 <style scoped lang="scss">
-.navigation-tabs {
-  padding: 0.25rem;
-
-  :deep(.q-tabs__content) {
-    gap: 0.25rem;
-  }
-}
-
 .navigation-tab {
-  min-height: 4.5rem;
-  border-radius: 0.75rem;
+  min-height: var(--navigation-tab-height);
   text-decoration: none;
-
-  &.q-tab--active {
-    background-color: var(--surface-muted);
-  }
 
   &:focus-visible {
     outline: 2px solid $primary;
     outline-offset: -2px;
   }
+}
+
+.mobile-navigation .navigation-tab {
+  flex: 1 1 0;
+  min-width: 0;
+  padding-inline: 0.5rem;
 }
 
 .navigation-tab-content {

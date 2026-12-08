@@ -83,7 +83,10 @@ async function handleLogout() {
 
 <style scoped lang="scss">
 .app-layout {
-  --mobile-nav-clearance: calc(5rem + env(safe-area-inset-bottom, 0px));
+  --navigation-tab-height: 4.5rem;
+  --mobile-nav-clearance: calc(
+    var(--navigation-tab-height) + 1px + env(safe-area-inset-bottom, 0px)
+  );
 
   display: flex;
   flex-direction: column;
